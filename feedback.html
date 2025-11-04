@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Real-time Feedback — Fun Learning Game</title>
+  <style>
+    body {
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      background: linear-gradient(135deg, #fce4ec, #bbdefb);
+      margin: 0;
+      color: #333;
+      text-align: center;
+    }
+
+    header {
+      background: #ff80ab;
+      color: white;
+      padding: 1rem 0.5rem;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      margin-left: 1rem;
+    }
+
+    a.back {
+      text-decoration: none;
+      color: white;
+      background: #64b5f6;
+      padding: 0.5rem 1rem;
+      border-radius: 10px;
+      font-weight: bold;
+      margin-right: 1rem;
+      transition: 0.3s;
+    }
+
+    a.back:hover {
+      background: #42a5f5;
+      transform: scale(1.1);
+    }
+
+    main {
+      max-width: 700px;
+      margin: 2rem auto;
+      background: white;
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      position: relative;
+    }
+
+    h2 {
+      color: #ec407a;
+    }
+
+    .question {
+      font-size: 1.3rem;
+      margin: 1.5rem 0;
+    }
+
+    .answers {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    button {
+      background: #ffca28;
+      border: none;
+      border-radius: 10px;
+      padding: 0.8rem 1.2rem;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #fbc02d;
+      transform: scale(1.1);
+    }
+
+    .message {
+      margin-top: 1rem;
+      font-size: 1.2rem;
+      font-weight: bold;
+      min-height: 2rem;
+    }
+
+    footer {
+      background: #f1f8e9;
+      padding: 1rem;
+      font-size: 0.9rem;
+      color: #555;
+      margin-top: 2rem;
+      border-top: 1px solid #ddd;
+    }
+
+    .next-btn {
+      background: #81c784;
+      color: white;
+      margin-top: 1.5rem;
+      display: inline-block;
+      padding: 0.8rem 1.2rem;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      border: none;
+      transition: 0.3s;
+    }
+
+    .next-btn:hover {
+      background: #66bb6a;
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🌟 Real-time Feedback Game</h1>
+    <a href="index.html" class="back">← Back to Home</a>
+  </header>
+
+  <main>
+    <h2>Let's Practice Together!</h2>
+    <div class="question" id="question"></div>
+    <div class="answers" id="answers"></div>
+    <div class="message" id="message"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next Question ➜</button>
+  </main>
+
+  <footer>
+    <small>Instant hints and encouragement to make learning joyful! 🎈</small>
+  </footer>
+
+  <script>
+    const questions = [
+      { q: "What is 5 + 3?", options: [7, 8, 9], answer: 8, hint: "It’s more than 7!" },
+      { q: "What color is the sky on a clear day?", options: ["Blue", "Red", "Green"], answer: "Blue", hint: "It rhymes with 'glue'!" },
+      { q: "How many legs does a spider have?", options: [6, 8, 10], answer: 8, hint: "Think of an octopus!" },
+      { q: "What is 9 - 4?", options: [6, 5, 4], answer: 5, hint: "It’s between 4 and 6." },
+      { q: "Which shape has 3 sides?", options: ["Square", "Triangle", "Circle"], answer: "Triangle", hint: "It starts with 'Tri'!" },
+      { q: "What animal says 'Moo'?", options: ["Dog", "Cat", "Cow"], answer: "Cow", hint: "It gives us milk!" }
+    ];
+
+    let current = 0;
+
+    function loadQuestion() {
+      const q = questions[current];
+      document.getElementById('question').textContent = q.q;
+      const answersDiv = document.getElementById('answers');
+      answersDiv.innerHTML = "";
+      document.getElementById('message').textContent = "";
+      q.options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.textContent = opt;
+        btn.onclick = () => checkAnswer(opt);
+        answersDiv.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(selected) {
+      const q = questions[current];
+      const message = document.getElementById("message");
+      if (selected === q.answer) {
+        message.textContent = "🎉 Awesome! You got it right!";
+        message.style.color = "green";
+      } else {
+        message.textContent = "🤔 Oops! Try again. Hint: " + q.hint;
+        message.style.color = "red";
+      }
+    }
+
+    function nextQuestion() {
+      current++;
+      if (current >= questions.length) {
+        document.getElementById('question').textContent = "🎊 Great job! You've finished all the questions!";
+        document.getElementById('answers').innerHTML = "";
+        document.getElementById('nextBtn').style.display = "none";
+        document.getElementById('message').textContent = "🏆 You're a learning superstar!";
+      } else {
+        loadQuestion();
+      }
+    }
+
+    // Start the first question
+    loadQuestion();
+  </script>
+</body>
+</html>

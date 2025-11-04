@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Collaborative Mode + Read-Aloud Books</title>
+  <style>
+    :root{
+      --purple:#6a1b9a; --lav:#ede7f6; --accent:#ffca28; --card:#fff8e1;
+      --kidblue:#42a5f5;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;font-family:"Poppins", "Comic Sans MS", sans-serif;background:linear-gradient(135deg,#ede7f6,#e3f2fd);
+      color:#333;
+    }
+    header.sub-header{
+      background:var(--purple);color:#fff;padding:1rem 0;box-shadow:0 2px 8px rgba(0,0,0,.12);
+    }
+    header .container{max-width:980px;margin:0 auto;padding:0 1rem;display:flex;align-items:center;justify-content:space-between}
+    a.back{color:#fff;text-decoration:none;font-weight:600}
+    main.container{max-width:980px;margin:2rem auto;background:#fff;border-radius:14px;padding:1.5rem;box-shadow:0 6px 22px rgba(0,0,0,.08);text-align:center}
+    h1,h2{color:var(--purple);margin:.25rem 0}
+    .feature-btn{display:inline-block;margin:8px;padding:.7rem 1.1rem;border-radius:999px;background:var(--kidblue);color:#fff;border:none;cursor:pointer;font-weight:700}
+    .book-section{margin-top:1.5rem}
+    .book-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:12px}
+    .book{background:var(--card);border-radius:14px;padding:12px;cursor:pointer;border:3px solid #ffd54f;box-shadow:0 4px 12px rgba(0,0,0,.08);transition:transform .18s,box-shadow .18s}
+    .book:hover{transform:translateY(-6px);box-shadow:0 12px 26px rgba(0,0,0,.12)}
+    .book img{width:82px;height:104px;object-fit:cover;border-radius:8px;display:block;margin:0 auto}
+    .book-title{margin-top:8px;color:#f57f17;font-weight:800}
+    footer.site-footer{margin-top:18px;padding:12px;background:#f3e5f5;border-top:1px solid #eee;color:#666}
+
+    /* Reader modal */
+    .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);align-items:center;justify-content:center;z-index:120}
+    .modal.open{display:flex}
+    .reader{
+      width:92%;max-width:840px;background:#fff;border-radius:16px;padding:16px;box-shadow:0 12px 30px rgba(10,20,40,.25);
+      display:grid;grid-template-columns:1fr 340px;gap:14px;max-height:86vh;overflow:hidden;
+    }
+    .reader-left{padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+    .book-shell{width:100%;max-width:460px;perspective:1300px}
+    .page{
+      width:100%;height:420px;background:linear-gradient(180deg,#fff8e1,#fff9d4);border-radius:12px;
+      box-shadow:0 8px 20px rgba(0,0,0,.12);padding:20px;overflow:auto;font-size:1.1rem;
+      transform-origin:center right;transition:transform .45s cubic-bezier(.2,.8,.2,1);
+      backface-visibility:hidden;
+    }
+    .page.flip { transform: rotateY(-180deg); }
+    .page-inner{min-height:360px}
+    .controls{margin-top:12px;display:flex;gap:8px;align-items:center;justify-content:center}
+    .ctrl-btn{background:var(--kidblue);color:#fff;border:none;padding:10px 14px;border-radius:12px;font-weight:700;cursor:pointer}
+    .ctrl-btn.secondary{background:#fff;border:2px solid var(--kidblue);color:var(--kidblue)}
+    .ctrl-btn.warn{background:var(--accent);color:#333}
+
+    .reader-right{padding:14px;background:#f7f3ff;border-radius:12px;overflow:auto}
+    .meta{font-weight:700;color:var(--purple);margin-bottom:8px}
+    .page-num{margin-bottom:12px;color:#444}
+    .tts-note{font-size:.9rem;color:#555;margin-top:6px}
+    .voice-select{width:100%;padding:8px;border-radius:10px;border:1px solid #ddd;margin-bottom:8px}
+
+    /* responsive */
+    @media (max-width:900px){ .reader{grid-template-columns:1fr; } .reader-left{order:1} .reader-right{order:2} .page{height:340px} }
+  </style>
+</head>
+<body>
+  <header class="sub-header">
+    <div class="container">
+      <a class="back" href="index.html">← Back</a>
+      <h1>Collaborative Mode</h1>
+    </div>
+  </header>
+
+  <main class="container">
+    <h2>Learning Together 🤝</h2>
+    <button class="feature-btn" id="groupBtn">Group Activities</button>
+    <button class="feature-btn" id="challengeBtn">Live Challenges</button>
+    <button class="feature-btn" id="progressBtn">Shared Progress</button>
+
+    <div class="book-section">
+      <h2>📚 Fun Books to Read</h2>
+      <p>Click a book cover to open the reader. Press the ▶️ play button to listen.</p>
+
+      <div class="book-grid" id="bookGrid">
+        <!-- books inserted by JS -->
+      </div>
+    </div>
+
+    <h2>Building Social and Cognitive Skills 🧠</h2>
+    <p>Working in groups helps learners practice communication and problem solving.</p>
+  </main>
+
+  <footer class="site-footer container">
+    <small>Collaborative Mode fosters teamwork, creativity, and peer learning.</small>
+  </footer>
+
+  <!-- Reader Modal -->
+  <div class="modal" id="readerModal" aria-hidden="true">
+    <div class="reader" role="dialog" aria-modal="true" aria-labelledby="readerTitle">
+      <div class="reader-left">
+        <div class="book-shell" id="bookShell" aria-live="polite">
+          <div class="page" id="pageBox">
+            <div class="page-inner" id="pageInner"></div>
+          </div>
+        </div>
+
+        <div class="controls" role="group" aria-label="reader controls">
+          <button class="ctrl-btn secondary" id="prevBtn" title="Previous page">◀️ Prev</button>
+          <button class="ctrl-btn" id="playBtn" title="Play / Pause">▶️ Play</button>
+          <button class="ctrl-btn secondary" id="pauseBtn" title="Stop" style="display:none">⏹️ Stop</button>
+          <button class="ctrl-btn secondary" id="nextBtn" title="Next page">Next ▶️</button>
+        </div>
+      </div>
+
+      <aside class="reader-right" aria-label="book info">
+        <div class="meta" id="readerTitle">Book title</div>
+        <div class="page-num" id="pageIndicator">Page 1 / 1</div>
+
+        <label for="voiceSelect">Choose voice (auto-selects child-like if available)</label>
+        <select id="voiceSelect" class="voice-select" aria-label="Voice selector"></select>
+
+        <div class="tts-note">
+          <strong>Reading voice:</strong> child-like voice (higher pitch). Use Play to listen.
+        </div>
+
+        <hr style="margin:12px 0">
+
+        <div>
+          <strong>Controls</strong>
+          <p style="margin:.4rem 0">◀️ Prev / Next ▶️ — change pages.<br>▶️ Play — speak current page aloud. Page flip animates.</p>
+        </div>
+
+        <div style="margin-top:10px">
+          <button class="ctrl-btn warn" id="closeReader">Close Reader</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    /***************
+      Book data
+    ***************/
+    const books = {
+      book1: {
+        title: "The Brave Little Bird",
+        pages: [
+          "Once upon a time, a tiny bird dreamed of flying above the clouds. She practiced flapping every morning.",
+          "She saw big birds and wanted to try. Her wings were small, but she believed in herself. She took a deep breath and jumped from the branch.",
+          "At first she wobbled, then she steadied. The wind helped her. She soared higher than she had ever imagined and smiled under the sun."
+        ],
+        cover: "https://cdn-icons-png.flaticon.com/512/2232/2232688.png"
+      },
+      book2: {
+        title: "The Rainbow Tree",
+        pages: [
+          "In a gray forest, one special tree grew leaves of every color. Birds and bunnies came to see it.",
+          "The children painted bright leaves and the tree sang with joy. Everyone learned that different is beautiful.",
+          "The Rainbow Tree taught them to share colors and kindness with friends near and far."
+        ],
+        cover: "https://cdn-icons-png.flaticon.com/512/2232/2232685.png"
+      },
+      book3: {
+        title: "Max and the Magic Hat",
+        pages: [
+          "Max found a hat behind a bookshelf. It sparkled with tiny stars and hummed softly.",
+          "When Max drew with a crayon, the paper turned alive — a puppy wagged its tail, a kite flew up, and cookies jumped into a jar!",
+          "Max learned the best magic was using imagination to make others smile. He shared drawings with his class and they all played together."
+        ],
+        cover: "https://cdn-icons-png.flaticon.com/512/2232/2232681.png"
+      }
+    };
+
+    // render book grid
+    const bookGrid = document.getElementById('bookGrid');
+    for (const id of Object.keys(books)){
+      const b = books[id];
+      const div = document.createElement('div');
+      div.className = 'book';
+      div.innerHTML = `<img src="${b.cover}" alt="${b.title} cover"><div class="book-title">${b.title}</div>`;
+      div.onclick = ()=>openBook(id);
+      bookGrid.appendChild(div);
+    }
+
+    /***************
+      Reader logic
+    ***************/
+    const readerModal = document.getElementById('readerModal');
+    const pageBox = document.getElementById('pageBox');
+    const pageInner = document.getElementById('pageInner');
+    const pageIndicator = document.getElementById('pageIndicator');
+    const readerTitle = document.getElementById('readerTitle');
+    const voiceSelect = document.getElementById('voiceSelect');
+
+    let currentBook = null;
+    let currentPage = 0;
+    let isPlaying = false;
+    let utter = null;
+    let selectedVoice = null;
+
+    function openBook(bookId){
+      stopSpeaking();
+      currentBook = books[bookId];
+      currentPage = 0;
+      readerTitle.textContent = currentBook.title;
+      updatePage();
+      readerModal.classList.add('open');
+      readerModal.setAttribute('aria-hidden','false');
+      populateVoices(); // select voices when modal opens
+    }
+
+    function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+    document.getElementById('closeReader').onclick = ()=>{ stopSpeaking(); readerModal.classList.remove('open'); readerModal.setAttribute('aria-hidden','true'); }
+
+    // page update with flip animation
+    function updatePage(next=false){
+      // animate flip: add flip class then change content mid animation
+      pageBox.classList.add('flip');
+      setTimeout(()=>{ // halfway: update content
+        pageInner.textContent = currentBook.pages[currentPage];
+        pageIndicator.textContent = `Page ${currentPage+1} / ${currentBook.pages.length}`;
+      }, 220);
+      setTimeout(()=>{ pageBox.classList.remove('flip'); }, 460);
+
+      // if playing, speak current page
+      if (isPlaying) {
+        speakCurrentPage();
+      }
+    }
+
+    document.getElementById('nextBtn').onclick = ()=> {
+      if (!currentBook) return;
+      stopSpeaking();
+      if (currentPage < currentBook.pages.length-1) { currentPage++; updatePage(true); }
+    };
+    document.getElementById('prevBtn').onclick = ()=> {
+      if (!currentBook) return;
+      stopSpeaking();
+      if (currentPage > 0) { currentPage--; updatePage(); }
+    };
+
+    // --- Text-to-speech setup ---
+    function populateVoices(){
+      // populate voice list from speechSynthesis
+      if (!('speechSynthesis' in window)) {
+        voiceSelect.innerHTML = '<option>No speech support in this browser</option>';
+        return;
+      }
+
+      const synth = window.speechSynthesis;
+      let voices = synth.getVoices();
+
+      // voices may be empty initially — try to load again
+      if (!voices || voices.length === 0) {
+        // wait briefly and retry
+        setTimeout(populateVoices, 200);
+        return;
+      }
+
+      // prefer voices that suggest child/young; otherwise pick female/child-sounding names heuristically
+      voiceSelect.innerHTML = '';
+      let preferredIndex = 0;
+      voices.forEach((v, i) => {
+        const label = `${v.name} — ${v.lang}`;
+        const el = document.createElement('option');
+        el.value = i;
+        el.textContent = label;
+        voiceSelect.appendChild(el);
+
+        const lname = v.name.toLowerCase();
+        // heuristics to choose a 'child-like' voice if it exists
+        if (lname.includes('child') || lname.includes('young') || lname.includes('kids') || lname.includes('kid')) {
+          preferredIndex = i;
+        }
+        // prefer certain friendly-sounding voices by name fallback
+        if (preferredIndex === 0) {
+          const good = ['emma','samantha','victoria','amy','ava','alloy','nica','google']; // names that often sound friendly
+          for (const g of good){
+            if (lname.includes(g)) { preferredIndex = i; break; }
+          }
+        }
+      });
+
+      // set selected voice
+      voiceSelect.selectedIndex = preferredIndex;
+      selectedVoice = voices[preferredIndex];
+
+      // update when user changes selection
+      voiceSelect.onchange = () => {
+        selectedVoice = voices[voiceSelect.value];
+      };
+    }
+
+    function speakCurrentPage(){
+      stopSpeaking();
+      if (!('speechSynthesis' in window)) {
+        alert("Text-to-speech not supported on this browser.");
+        return;
+      }
+      const text = currentBook.pages[currentPage];
+      utter = new SpeechSynthesisUtterance(text);
+
+      // pick selected voice if available
+      const synth = window.speechSynthesis;
+      const voices = synth.getVoices();
+      if (selectedVoice && voices[selectedVoice.voiceURI ? 'some' : 'length']) {
+        // try to find voice by name
+        const found = voices.find(v => v.name === selectedVoice.name) || voices[voiceSelect.value] || voices[0];
+        utter.voice = found;
+      } else {
+        utter.voice = voices[0] || null;
+      }
+
+      // CHILD-LIKE SETTINGS:
+      utter.pitch = 1.6;   // higher pitch for child-like
+      utter.rate = 0.95;   // slightly slower than normal for clarity
+      utter.volume = 1;
+
+      utter.onend = ()=> { isPlaying = false; updatePlayButtons(); };
+      utter.onerror = (e)=> { console.error("TTS error", e); isPlaying=false; updatePlayButtons(); };
+
+      window.speechSynthesis.speak(utter);
+      isPlaying = true;
+      updatePlayButtons();
+    }
+
+    function stopSpeaking(){
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      isPlaying = false;
+      updatePlayButtons();
+    }
+
+    function updatePlayButtons(){
+      const playBtn = document.getElementById('playBtn');
+      const pauseBtn = document.getElementById('pauseBtn');
+      if (isPlaying) {
+        playBtn.textContent = '⏸ Pause';
+        pauseBtn.style.display = 'inline-block';
+      } else {
+        playBtn.textContent = '▶️ Play';
+        pauseBtn.style.display = 'none';
+      }
+    }
+
+    document.getElementById('playBtn').onclick = ()=> {
+      if (!currentBook) return;
+      if (isPlaying) {
+        // pause by cancel; note: speechSynthesis.pause/resume not consistently supported cross-browser
+        stopSpeaking();
+      } else {
+        speakCurrentPage();
+      }
+    };
+    document.getElementById('pauseBtn').onclick = ()=> stopSpeaking();
+
+    // ensure voices are loaded early (some browsers require user gesture to populate)
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+      // initial call
+      populateVoices();
+    } else {
+      // show note if not supported later
+      const note = document.createElement('div');
+      note.style.color = '#a00';
+      note.style.marginTop = '8px';
+      note.textContent = '⚠️ Your browser does not support text-to-speech.';
+      document.querySelector('.reader-right').prepend(note);
+    }
+
+    // feature modals (reuse simple modals)
+    function openModal(id){ document.getElementById(id).classList.add('open') }
+    function closeModal(id){ document.getElementById(id).classList.remove('open') }
+    document.getElementById('groupBtn').onclick = ()=> openModalWithContent('groupModal','Work together in pairs or teams to solve exciting problems.'); 
+    document.getElementById('challengeBtn').onclick = ()=> openModalWithContent('challengeModal','Join time-based challenges with your friends! Team up and compete in friendly quizzes and puzzles!');
+    document.getElementById('progressBtn').onclick = ()=> openModalWithContent('progressModal','See how your group is doing! Every member’s effort helps your team reach the goal together!');
+
+    function openModalWithContent(id, text){
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.querySelector('p').textContent = text;
+      el.classList.add('open');
+    }
+
+    // close small feature modals
+    ['groupModal','challengeModal','progressModal'].forEach(mid=>{
+      const el = document.getElementById(mid);
+      if (el){
+        el.querySelector('.close-btn').onclick = ()=> el.classList.remove('open');
+      }
+    });
+
+    // accessibility: close reader with Esc
+    document.addEventListener('keydown', (e)=>{
+      if (e.key === 'Escape') {
+        if (readerModal.classList.contains('open')) {
+          stopSpeaking();
+          readerModal.classList.remove('open');
+        }
+      }
+    });
+  </script>
+
+  <!-- feature modals (simple re-used from earlier) -->
+  <div class="modal" id="groupModal">
+    <div class="modal-content"><h3>Group Activities</h3><p>Work together in pairs or teams to solve exciting problems. Sharing ideas makes learning fun!</p><button class="close-btn">Close</button></div>
+  </div>
+  <div class="modal" id="challengeModal">
+    <div class="modal-content"><h3>Live Challenges</h3><p>Join time-based challenges with your friends! Team up and compete in friendly quizzes and puzzles!</p><button class="close-btn">Close</button></div>
+  </div>
+  <div class="modal" id="progressModal">
+    <div class="modal-content"><h3>Shared Progress</h3><p>See how your group is doing! Every member’s effort helps your team reach the goal together!</p><button class="close-btn">Close</button></div>
+  </div>
+
+</body>
+</html>

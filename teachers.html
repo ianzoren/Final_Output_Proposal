@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Teacher Classroom 🎓</title>
+<style>
+body {
+  margin: 0;
+  font-family: 'Comic Sans MS','Poppins',sans-serif;
+  background: linear-gradient(135deg,#bbdefb,#fff9c4);
+}
+header {
+  background: linear-gradient(90deg,#42a5f5,#7e57c2);
+  color: white;
+  padding: 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+header h1 {
+  margin: 0;
+  flex: 1;
+  text-align: center;
+  font-size: 1.8rem;
+  font-weight: bold;
+}
+a.back-btn {
+  color: white;
+  text-decoration: none;
+  font-weight: bold;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 0.4rem 1rem;
+  border-radius: 10px;
+  transition: 0.3s;
+  font-size: 1.2rem;
+}
+a.back-btn:hover {
+  background: rgba(255, 255, 255, 0.4);
+  transform: scale(1.05);
+}
+.container {max-width:1100px;margin:2rem auto;padding:1rem;}
+.folder-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.2rem;}
+.folder {
+  background:white;
+  border-radius:15px;
+  padding:1rem;
+  box-shadow:0 4px 12px rgba(0,0,0,.1);
+  text-align:center;
+  cursor:pointer;
+  position:relative;
+}
+.folder:hover {background:#e3f2fd;}
+.delete-folder-btn {
+  position:absolute;
+  top:8px;
+  right:8px;
+  background:#ef5350;
+  color:#fff;
+  border:none;
+  border-radius:50%;
+  width:25px;
+  height:25px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.modal {
+  position:fixed;
+  top:0;left:0;
+  width:100%;height:100%;
+  background:rgba(0,0,0,.5);
+  display:none;
+  justify-content:center;
+  align-items:center;
+  z-index:10;
+}
+.modal-content {
+  background:#fff;
+  border-radius:20px;
+  padding:2rem;
+  width:90%;
+  max-width:600px;
+  max-height:90%;
+  overflow-y:auto;
+  box-shadow:0 4px 12px rgba(0,0,0,.3);
+  text-align:center;
+}
+.file-list {background:#fff8e1;border-radius:10px;padding:1rem;margin-top:1rem;}
+.file-item {
+  background:#fff59d;
+  margin:.4rem 0;
+  padding:.5rem .8rem;
+  border-radius:8px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:.5rem;
+}
+.file-item span {font-weight:bold;}
+.file-item a {color:#1565c0;text-decoration:none;font-weight:bold;}
+.file-btns button {
+  background:#42a5f5;
+  border:none;
+  color:white;
+  border-radius:10px;
+  padding:.3rem .6rem;
+  cursor:pointer;
+  font-size:.8rem;
+}
+.file-btns button:hover {opacity:.8;}
+.file-btns .delete {background:#ef5350;}
+.file-btns .rename {background:#9c27b0;}
+.add-file-btn,.close-btn {
+  border:none;
+  border-radius:20px;
+  padding:.5rem 1.2rem;
+  margin-top:1rem;
+  cursor:pointer;
+  color:white;
+}
+.add-file-btn {background:#42a5f5;}
+.close-btn {background:#9c27b0;}
+.floating-btn {
+  position:fixed;
+  bottom:25px;
+  right:25px;
+  background:#ffca28;
+  color:#333;
+  border:none;
+  border-radius:50%;
+  width:60px;
+  height:60px;
+  font-size:2rem;
+  font-weight:bold;
+  box-shadow:0 5px 12px rgba(0,0,0,.3);
+  cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="back-btn">← Back</a>
+  <h1>Teacher Classroom 🎓</h1>
+</header>
+
+<div class="container">
+  <h2>📁 My Folders</h2>
+  <div id="folderGrid" class="folder-grid"></div>
+</div>
+
+<button class="floating-btn" onclick="createFolder()">＋</button>
+
+<!-- Folder modal -->
+<div id="folderModal" class="modal">
+  <div class="modal-content">
+    <h2 id="modalTitle">Folder</h2>
+    <input type="file" id="fileUploader" style="display:none" multiple>
+    <button class="add-file-btn" onclick="chooseFile()">Add File</button>
+    <div class="file-list" id="fileList"></div>
+    <button class="close-btn" onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<script>
+const folderGrid=document.getElementById('folderGrid');
+const folderModal=document.getElementById('folderModal');
+const modalTitle=document.getElementById('modalTitle');
+const fileList=document.getElementById('fileList');
+const fileUploader=document.getElementById('fileUploader');
+
+let folders=JSON.parse(localStorage.getItem('folders_v3'))||[];
+let activeFolderIndex=null;
+
+function saveData(){
+  localStorage.setItem('folders_v3',JSON.stringify(folders));
+}
+
+function renderFolders(){
+  folderGrid.innerHTML='';
+  folders.forEach((f,i)=>{
+    const div=document.createElement('div');
+    div.className='folder';
+    div.style.background=f.color;
+    div.innerHTML=`
+      <button class="delete-folder-btn" onclick="deleteFolder(${i},event)">×</button>
+      <h3>📁 ${f.name}</h3>`;
+    div.onclick=()=>openFolder(i);
+    folderGrid.appendChild(div);
+  });
+}
+
+function createFolder(){
+  const name=prompt("Enter folder name:");
+  if(!name)return;
+  const color=`hsl(${Math.random()*360},70%,80%)`;
+  folders.push({name,color,files:[]});
+  saveData();
+  renderFolders();
+}
+
+function deleteFolder(i,e){
+  e.stopPropagation();
+  if(confirm("Delete this folder?")){
+    folders.splice(i,1);
+    saveData();
+    renderFolders();
+  }
+}
+
+function openFolder(i){
+  activeFolderIndex=i;
+  modalTitle.textContent=folders[i].name;
+  folderModal.style.display='flex';
+  renderFiles();
+}
+
+function renderFiles(){
+  const f=folders[activeFolderIndex];
+  fileList.innerHTML='';
+  f.files.forEach((file,idx)=>{
+    const div=document.createElement('div');
+    div.className='file-item';
+    div.innerHTML=`
+      <span>📄 ${file.name}</span>
+      <div class="file-btns">
+        <a href="${file.url}" target="_blank">View</a>
+        <button class="rename" onclick="renameFile(${idx})">Rename</button>
+        <button class="delete" onclick="deleteFile(${idx})">Delete</button>
+      </div>`;
+    fileList.appendChild(div);
+  });
+}
+
+function chooseFile(){
+  fileUploader.value="";
+  fileUploader.click();
+}
+
+fileUploader.addEventListener('change',()=>{
+  const files=[...fileUploader.files];
+  const folder=folders[activeFolderIndex];
+  files.forEach(f=>{
+    const url=URL.createObjectURL(f);
+    folder.files.push({name:f.name,url});
+  });
+  saveData();
+  renderFiles();
+});
+
+function renameFile(i){
+  const folder=folders[activeFolderIndex];
+  const newName=prompt("Enter new file name:",folder.files[i].name);
+  if(newName && newName.trim()!==""){
+    folder.files[i].name=newName.trim();
+    saveData();
+    renderFiles();
+  }
+}
+
+function deleteFile(i){
+  folders[activeFolderIndex].files.splice(i,1);
+  saveData();
+  renderFiles();
+}
+
+function closeModal(){
+  folderModal.style.display='none';
+  activeFolderIndex=null;
+}
+
+renderFolders();
+</script>
+</body>
+</html>

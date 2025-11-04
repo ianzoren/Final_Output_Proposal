@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | Fun Learning Portal</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Poppins:wght@400;600&display=swap');
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #fce4ec, #bbdefb);
+      display: flex; justify-content: center; align-items: center;
+      height: 100vh; margin: 0; overflow: hidden;
+    }
+    .shape { position: absolute; border-radius: 50%; opacity: 0.4; animation: float 6s infinite ease-in-out; }
+    .shape.one { width: 100px; height: 100px; background: #ff8a80; top: 10%; left: 15%; }
+    .shape.two { width: 150px; height: 150px; background: #81d4fa; bottom: 15%; right: 10%; }
+    .shape.three { width: 80px; height: 80px; background: #fff59d; top: 60%; left: 5%; }
+    .shape.four { width: 120px; height: 120px; background: #ce93d8; bottom: 10%; left: 25%; }
+    @keyframes float { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-20px);} }
+    .container {
+      position: relative;
+      background: white;
+      border-radius: 25px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      padding: 2rem;
+      width: 340px;
+      text-align: center;
+      z-index: 10;
+    }
+    h1 { font-family: 'Fredoka One', cursive; color: #1565c0; font-size: 1.8rem; margin-bottom: 0.5rem; }
+    h2 { color: #5e35b1; margin-bottom: 1rem; font-weight: bold; }
+    input {
+      width: 90%; padding: 0.7rem; margin: 0.5rem 0;
+      border: 2px solid #64b5f6; border-radius: 15px;
+      font-size: 1rem; outline: none;
+    }
+    input:focus { border-color: #1e88e5; background: #e3f2fd; }
+    button {
+      width: 95%; padding: 0.8rem;
+      background: linear-gradient(90deg, #81d4fa, #64b5f6);
+      color: white; border: none; border-radius: 20px;
+      font-size: 1.1rem; font-weight: bold; cursor: pointer;
+    }
+    button:hover { background: linear-gradient(90deg, #64b5f6, #2196f3); transform: scale(1.05); }
+    a { display: block; margin-top: 1rem; color: #5e35b1; text-decoration: none; font-weight: bold; }
+    a:hover { color: #7e57c2; }
+    .emoji { font-size: 2.5rem; margin-bottom: 0.5rem; }
+  </style>
+</head>
+<body>
+  <div class="shape one"></div><div class="shape two"></div>
+  <div class="shape three"></div><div class="shape four"></div>
+
+  <div class="container">
+    <div class="emoji">🔑</div>
+    <h1>Welcome Kids!</h1>
+    <h2>Let's Learn & Play 🎓</h2>
+    <input type="text" id="username" placeholder="Username">
+    <input type="password" id="password" placeholder="Password">
+    <button onclick="login()">Login</button>
+    <a href="register.html">🧸 New here? Register now!</a>
+  </div>
+
+  <script>
+    function login() {
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const user = JSON.parse(localStorage.getItem("user"));
+
+      if (!user) {
+        alert("No user registered yet! Please sign up first 😊");
+        return;
+      }
+
+      if (username === user.username && password === user.password) {
+        localStorage.setItem("loggedIn", "true");
+        alert(`Welcome back, ${user.fullname}! 🎉`);
+        window.location.href = "index.html"; // redirect after successful login
+      } else {
+        alert("Oops! Wrong username or password 😢");
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Profile | EduWow 🌈</title>
+<style>
+  body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #bbdefb, #ffe082);
+    text-align: center;
+    color: #333;
+  }
+  header {
+    background: linear-gradient(90deg, #5c6bc0, #42a5f5);
+    color: white;
+    padding: 1rem;
+    font-size: 1.8rem;
+    font-weight: bold;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  header a {
+    text-decoration: none;
+    color: white;
+    background: rgba(255,255,255,0.2);
+    padding: 0.5rem 1rem;
+    border-radius: 10px;
+    font-size: 1rem;
+  }
+  header a:hover {
+    background: rgba(255,255,255,0.4);
+  }
+
+  .profile-card {
+    background: white;
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+    max-width: 400px;
+    margin: 3rem auto;
+  }
+  .profile-card img {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid #42a5f5;
+    margin-bottom: 1rem;
+  }
+  .profile-card input[type="file"] {
+    display: none;
+  }
+  .profile-card input[type="text"] {
+    width: 80%;
+    padding: 0.6rem;
+    margin: 0.5rem 0;
+    border-radius: 10px;
+    border: 2px solid #64b5f6;
+    font-size: 1rem;
+  }
+  .profile-card button {
+    border: none;
+    padding: 0.7rem 1.5rem;
+    border-radius: 20px;
+    font-weight: bold;
+    color: white;
+    cursor: pointer;
+    margin: 0.3rem;
+  }
+  .save-btn { background: #42a5f5; }
+  .logout-btn { background: #ef5350; }
+  .save-btn:hover, .logout-btn:hover { opacity: 0.85; }
+</style>
+</head>
+<body>
+
+<header>
+  <span>👤 My Profile</span>
+  <a href="index.html">← Back</a>
+</header>
+
+<div class="profile-card">
+  <img id="profilePic" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="Profile Picture">
+  <input type="file" id="uploadPic" accept="image/*">
+
+  <div>
+    <button onclick="document.getElementById('uploadPic').click()">Change Picture</button>
+  </div>
+
+  <input type="text" id="fullname" placeholder="Full Name">
+  <input type="text" id="grade" placeholder="Grade (1–6)">
+  
+  <div>
+    <button class="save-btn" onclick="saveProfile()">💾 Save Changes</button>
+    <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+  </div>
+</div>
+
+<script>
+  let user = JSON.parse(localStorage.getItem("user"));
+  const loggedIn = localStorage.getItem("loggedIn");
+
+  if (!loggedIn || !user) {
+    alert("Please log in first 😊");
+    window.location.href = "login.html";
+  }
+
+  const profilePic = document.getElementById("profilePic");
+  const uploadPic = document.getElementById("uploadPic");
+  const nameInput = document.getElementById("fullname");
+  const gradeInput = document.getElementById("grade");
+
+  // Load data
+  nameInput.value = user.fullname;
+  gradeInput.value = user.grade;
+  if (user.picture) profilePic.src = user.picture;
+
+  // Handle picture upload
+  uploadPic.addEventListener("change", () => {
+    const file = uploadPic.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        profilePic.src = e.target.result;
+        user.picture = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+
+  // Save profile
+  function saveProfile() {
+    user.fullname = nameInput.value.trim();
+    user.grade = gradeInput.value.trim();
+    localStorage.setItem("user", JSON.stringify(user));
+    alert("Profile updated successfully! 🎉");
+    window.location.href = "index.html";
+  }
+
+  // Logout
+  function logout() {
+    localStorage.removeItem("loggedIn");
+    alert("Logged out successfully 👋");
+    window.location.href = "login.html";
+  }
+</script>
+</body>
+</html>

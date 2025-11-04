@@ -1,0 +1,1 @@
+console.log('Adaptive Learning Site loaded');

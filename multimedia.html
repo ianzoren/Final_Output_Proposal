@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Multimedia Support — Features</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body {
+      background: linear-gradient(135deg, #fff3e0, #e1f5fe);
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      color: #333;
+    }
+
+    header.sub-header {
+      background: #03a9f4;
+      color: white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      padding: 1rem 0;
+    }
+
+    header.sub-header .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    a.back {
+      text-decoration: none;
+      color: white;
+      font-weight: 500;
+      font-size: 1.1rem;
+      transition: 0.3s;
+    }
+    a.back:hover { color: #b3e5fc; }
+
+    main.container {
+      max-width: 900px;
+      margin: 2rem auto;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      padding: 2rem;
+      animation: fadeIn 0.8s ease-in-out;
+    }
+
+    h1, h2 { color: #0288d1; }
+
+    ul {
+      line-height: 1.8;
+      font-size: 1.05rem;
+      list-style-type: "🎧 ";
+      margin-left: 1.5rem;
+    }
+
+    p {
+      font-size: 1.05rem;
+      color: #444;
+    }
+
+    footer.site-footer {
+      text-align: center;
+      padding: 1rem 0;
+      color: #666;
+      font-size: 0.9rem;
+      background: #e1f5fe;
+      border-top: 1px solid #ddd;
+    }
+
+    section:hover {
+      transform: scale(1.01);
+      transition: 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Example visual section for illustration (optional) */
+    .media-preview {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-top: 1.5rem;
+    }
+
+    .media-card {
+      background: #f5f5f5;
+      padding: 1rem;
+      border-radius: 12px;
+      width: 250px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+      transition: 0.3s;
+      text-align: center;
+    }
+
+    .media-card:hover {
+      transform: scale(1.05);
+      background: #e1f5fe;
+    }
+
+    .media-card img {
+      width: 100%;
+      border-radius: 10px;
+    }
+
+    .media-card span {
+      display: block;
+      margin-top: 0.5rem;
+      color: #0277bd;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <header class="sub-header">
+    <div class="container">
+      <a class="back" href="index.html">← Back</a>
+      <h1>Multimedia Support</h1>
+    </div>
+  </header>
+
+  <main class="container">
+    <section>
+      <h2>Interactive Learning Elements</h2>
+      <ul>
+        <li><strong>Audio instructions:</strong> Help auditory learners understand lessons better.</li>
+        <li><strong>Visual aids:</strong> Charts, diagrams, and illustrations simplify complex ideas.</li>
+        <li><strong>Animations:</strong> Bring lessons to life through motion and storytelling.</li>
+      </ul>
+
+      <h2>Engagement Through Multiple Senses</h2>
+      <p>
+        Multimedia elements ensure that every learner, regardless of style, can engage deeply with content.
+        Lessons become more interactive, inclusive, and memorable — boosting comprehension and retention.
+      </p>
+
+      <div class="media-preview">
+        <div class="media-card">
+          <img src="https://via.placeholder.com/250x150.png?text=Audio+Instructions" alt="Audio Instructions">
+          <span>Audio Cues</span>
+        </div>
+        <div class="media-card">
+          <img src="https://via.placeholder.com/250x150.png?text=Visual+Aids" alt="Visual Aids">
+          <span>Visual Aids</span>
+        </div>
+        <div class="media-card">
+          <img src="https://via.placeholder.com/250x150.png?text=Animations" alt="Animations">
+          <span>Animations</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer container">
+    <small>Multimedia support enhances comprehension and engagement for all learners.</small>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

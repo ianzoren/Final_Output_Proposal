@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>EduWow: Your Portal to Amazing Knowledge 🌈</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Comic Sans MS','Poppins',sans-serif;
+      background: linear-gradient(135deg,#bbdefb,#ffe082);
+      color: #333;
+      text-align: center;
+    }
+    header {
+      background: linear-gradient(90deg,#5c6bc0,#42a5f5);
+      color: white;
+      padding: 1rem;
+      font-size: 2rem;
+      font-weight: bold;
+      box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header span { font-size: 2.2rem; }
+
+    .profile-icon {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+    }
+    .profile-icon img {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid white;
+    }
+    .profile-icon span {
+      font-size: 1rem;
+      font-weight: bold;
+      color: white;
+    }
+
+    main { padding: 2rem 1rem; }
+
+    .button-group {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-top: 2rem;
+    }
+    .button-group button {
+      background: #42a5f5;
+      color: white;
+      border: none;
+      padding: 0.8rem 1.6rem;
+      border-radius: 25px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .button-group button:hover {
+      background: #64b5f6;
+      transform: scale(1.05);
+    }
+    nav {
+      margin-top: 1.5rem;
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    nav a {
+      text-decoration: none;
+      background: rgba(255,255,255,0.8);
+      color: #4527a0;
+      padding: 0.6rem 1.2rem;
+      border-radius: 15px;
+      font-weight: bold;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+      transition: 0.3s;
+    }
+    nav a:hover {
+      background: #d1c4e9;
+      transform: scale(1.05);
+    }
+    footer {
+      background: #fff59d;
+      padding: 1rem;
+      font-weight: bold;
+      color: #5d4037;
+      box-shadow: 0 -3px 8px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    🌈 <span>EduWow Learning Center</span>
+
+    <div class="profile-icon" onclick="window.location.href='profile.html'">
+      <img id="profilePic" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="Profile">
+      <span id="usernameDisplay">User</span>
+    </div>
+  </header>
+
+  <main>
+    <h1>🎉 Learning Made Fun for Kids!</h1>
+    <p>Explore colorful lessons, games, and instant feedback that make learning exciting and smart.<br>
+       Perfect for Grades 1–6 learners!</p>
+
+    <div class="button-group">
+      <button onclick="alert('Let’s start exploring fun lessons! 🚀')">Start Exploring 🚀</button>
+      <button onclick="window.location.href='teachers.html'">For Teachers 🍎</button>
+
+    </div>
+
+    <nav>
+      <a href="adaptive.html">Adaptive</a>
+      <a href="gamification.html">Games</a>
+      <a href="feedback.html">Feedback</a>
+      <a href="collaborative.html">Team</a>
+      <a href="multimedia.html">Media</a>
+    </nav>
+  </main>
+
+  <footer>🌟 Keep learning and shining bright! 🌟</footer>
+
+  <script>
+    const user = JSON.parse(localStorage.getItem("user"));
+    const loggedIn = localStorage.getItem("loggedIn");
+
+    if (!loggedIn || !user) {
+      alert("Please log in first 😊");
+      window.location.href = "login.html";
+    } else {
+      document.getElementById("usernameDisplay").textContent = user.fullname;
+      if (user.picture) document.getElementById("profilePic").src = user.picture;
+    }
+  </script>
+</body>
+</html>
